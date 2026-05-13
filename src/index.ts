@@ -30,42 +30,7 @@
  * - In browser, SDK auto-detects from globalThis.EasAnalyticsAPI or window.EasAnalyticsAPI
  */
 import type { AnalyticsConfig, EventProperties, UserProperties, AnalyticsSDK } from './types';
-
-/** Globally registered EasAnalyticsAPI constructor (for server-side injection) */
-let _registeredSdkClass: (new (param: object) => AnalyticsSDK) | null = null;
-
-/**
- * Register EasAnalyticsAPI constructor (server-side / Node.js usage)
- *
- * In server environments (e.g., egg), there is no window global object.
- * Manually inject the EasAnalyticsAPI constructor.
- *
- * @example
- * const { EasAnalyticsAPI } = require('easdata.yifan.min.js');
- * import { registerSdkClass } from 'analytics-by-xuantong';
- * registerSdkClass(EasAnalyticsAPI);
- */
-export function registerSdkClass(sdkClass: new (param: object) => AnalyticsSDK): void {
-  _registeredSdkClass = sdkClass;
-}
-
-/**
- * Attempt to resolve EasAnalyticsAPI constructor from various sources
- * Priority: manual registration > globalThis.EasAnalyticsAPI > window.EasAnalyticsAPI
- */
-function resolveSdkClass(): (new (param: object) => AnalyticsSDK) | null {
-  if (_registeredSdkClass) return _registeredSdkClass;
-
-  // Browser environment: globalThis / window
-  if (typeof globalThis !== 'undefined' && (globalThis as any).EasAnalyticsAPI) {
-    return (globalThis as any).EasAnalyticsAPI;
-  }
-  if (typeof window !== 'undefined' && (window as any).EasAnalyticsAPI) {
-    return (window as any).EasAnalyticsAPI;
-  }
-
-  return null;
-}
+import { registerSdkClass, resolveSdkClass } from './registry';
 
 class Analytics {
   /** Whether SDK has been initialized (start() called) */
@@ -126,8 +91,8 @@ class Analytics {
           sdkConfig.testMode = config.testMode;
         }
 
-        // Create SDK instance
-        this.sdk = new SdkClass(sdkConfig);
+        // Create SDK instance (cast to AnalyticsSDK)
+        this.sdk = new (SdkClass as new (p: object) => AnalyticsSDK)(sdkConfig);
         this.initialized = true;
 
         if (this.config.debug) {
@@ -922,4 +887,22 @@ class Analytics {
 export const analytics = new Analytics();
 export default analytics;
 export { Analytics };
-export type { AnalyticsConfig, EventProperties, UserProperties, AnalyticsSDK };
+
+// Re-export registerSdkClass from registry (no circular dependency)
+export { registerSdkClass } from './registry';
+
+// Re-export AnalyticsHelper and all helper types from main entry for convenience
+// Consumers can import everything in one line:
+// import AnalyticsHelper, { AnalyticsConfig, PageViewProperties } from 'analytics-by-xuantong';
+export { AnalyticsHelper } from './helper';
+export type {
+  AnalyticsConfig,
+  EventProperties,
+  UserProperties,
+  PageViewProperties,
+  ClickProperties,
+  EcommerceProperties,
+  PaymentProperties,
+  AdProperties,
+  AnalyticsSDK,
+} from './types';

@@ -14,7 +14,8 @@
  * 5. Set super properties - AnalyticsHelper.setSuperProperties(properties)
  * 6. Start SDK - AnalyticsHelper.start()
  */
-import analytics, { registerSdkClass } from './index';
+import analytics from './index';
+import { registerSdkClass } from './registry';
 import type {
   AnalyticsConfig,
   EventProperties,
