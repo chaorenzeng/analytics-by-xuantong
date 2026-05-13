@@ -1,0 +1,57 @@
+{
+  "name": "analytics-by-xuantong",
+  "version": "1.0.0",
+  "description": "玄通数据埋点 SDK 封装，支持浏览器与 Node.js 两端使用，适配 egg 项目",
+  "keywords": [
+    "analytics",
+    "xuantong",
+    "easdata",
+    "tracking",
+    "埋点",
+    "玄通数据"
+  ],
+  "author": "",
+  "license": "MIT",
+  "main": "dist/cjs/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js",
+      "types": "./dist/types/index.d.ts"
+    },
+    "./helper": {
+      "import": "./dist/esm/helper.js",
+      "require": "./dist/cjs/helper.js",
+      "types": "./dist/types/helper.d.ts"
+    },
+    "./types": {
+      "types": "./dist/types/types.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "npm run build:esm && npm run build:cjs && npm run build:types",
+    "build:esm": "tsc -p tsconfig.esm.json",
+    "build:cjs": "tsc -p tsconfig.cjs.json",
+    "build:types": "tsc -p tsconfig.types.json",
+    "clean": "rimraf dist",
+    "prebuild": "npm run clean",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.5",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}
