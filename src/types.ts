@@ -19,6 +19,110 @@
  * - eas_app_end: App close, records app close and background transition
  */
 
+// ─── Original SDK class declaration ──────────────────────────────────────────
+
+/**
+ * Original Xuantong EasAnalyticsAPI SDK class.
+ * This is the class provided by the official EasAnalytics SDK bundle
+ * (e.g. easdata.yifan.min.js).
+ *
+ * In browser environments, it is available as `window.EasAnalyticsAPI`.
+ * In Node.js environments, inject it via `registerSdkClass()`.
+ */
+declare class EasAnalyticsAPI {
+  constructor(param: object);
+  init(): void;
+  track(eventName: string, attributes: object, time: any, callback: any): void;
+  userSet(attributes: object, time: any, callback: any): void;
+  userSetOnce(attributes: object, time: any, callback: any): void;
+  userAdd(attributes: object, time: any, callback: any): void;
+  userAppend(attributes: object, time: any, callback: any): void;
+  userUniqAppend(attributes: object, time: any, callback: any): void;
+  userUnset(attribute: object | string, time: any, callback: any): void;
+  setOpenid(openid: string): void;
+  setVisitor(visitor: string): void;
+  setLogStatus(status: boolean): void;
+  login(account: string): void;
+  logout(): void;
+  setSuperProperties(props: object): void;
+  getTime(callback: any): void;
+  getAttrInfo(callback: any): void;
+  getRegion(): string;
+  getFid(): string;
+  trackPayEvent(
+    eas_pay_amount: number,
+    eas_original_amount: number,
+    eas_sku: string,
+    eas_pay_type: string,
+    eas_orderid: string,
+    eas_order_type: number,
+    eas_pay_reason: string,
+    eas_pay_method: string,
+    eas_pay_status: number,
+    props: object,
+    time: any,
+    callback: any
+  ): void;
+  trackAdLoadEvent(
+    eas_ad_union_type: string,
+    eas_ad_placement_id: string,
+    eas_ad_source_id: string,
+    eas_ad_type: string,
+    eas_advertiser_type: string,
+    time: any,
+    callback: any
+  ): void;
+  trackAdShowEvent(
+    eas_ad_union_type: string,
+    eas_ad_placement_id: string,
+    eas_ad_source_id: string,
+    eas_ad_type: string,
+    eas_advertiser_type: string,
+    eas_ad_ecpm: number,
+    eas_ad_currency: string,
+    time: any,
+    callback: any
+  ): void;
+  trackAdClickEvent(
+    eas_ad_union_type: string,
+    eas_ad_placement_id: string,
+    eas_ad_source_id: string,
+    eas_ad_type: string,
+    eas_advertiser_type: string,
+    eas_ad_ecpm: number,
+    eas_ad_currency: string,
+    time: any,
+    callback: any
+  ): void;
+  trackAdPlayStartEvent(
+    eas_ad_union_type: string,
+    eas_ad_placement_id: string,
+    eas_ad_source_id: string,
+    eas_ad_type: string,
+    eas_advertiser_type: string,
+    eas_ad_ecpm: number,
+    eas_ad_currency: string,
+    time: any,
+    callback: any
+  ): void;
+  trackAdPlayEndEvent(
+    eas_ad_union_type: string,
+    eas_ad_placement_id: string,
+    eas_ad_source_id: string,
+    eas_ad_type: string,
+    eas_advertiser_type: string,
+    eas_ad_ecpm: number,
+    eas_ad_currency: string,
+    eas_ad_duration: number,
+    eas_ad_isplayover: boolean,
+    time: any,
+    callback: any
+  ): void;
+  trackABtestPath(path: string, attributes: object, time: any, callback: any): void;
+}
+
+// ─── Core config & property types ────────────────────────────────────────────
+
 /**
  * Xuantong SDK Configuration Interface
  *
@@ -95,6 +199,82 @@ export interface UserProperties {
   [key: string]: string | number | boolean | Date | undefined | null | any[];
 }
 
+// ─── Helper-specific property interfaces ─────────────────────────────────────
+
+/**
+ * Page view event properties.
+ * @see AnalyticsHelper.trackPageView
+ */
+export interface PageViewProperties extends EventProperties {
+  page_name?: string;
+  page_url?: string;
+  page_title?: string;
+  referrer?: string;
+}
+
+/**
+ * Click event properties.
+ * @see AnalyticsHelper.trackClick
+ */
+export interface ClickProperties extends EventProperties {
+  element_id?: string;
+  element_text?: string;
+  element_type?: string;
+  page_name?: string;
+  module_name?: string;
+}
+
+/**
+ * E-commerce event properties.
+ * Used for product views, cart actions, checkout, purchase, etc.
+ * @see AnalyticsHelper.trackProductView, trackAddToCart, trackPurchase, etc.
+ */
+export interface EcommerceProperties extends EventProperties {
+  product_id?: string;
+  product_name?: string;
+  product_category?: string;
+  product_price?: number;
+  quantity?: number;
+  order_id?: string;
+  shop_id?: string;
+  shop_name?: string;
+}
+
+/**
+ * Payment event properties.
+ * @see AnalyticsHelper.trackPayEvent
+ */
+export interface PaymentProperties extends EventProperties {
+  pay_amount?: number;
+  original_amount?: number;
+  product_id?: string;
+  currency?: string;
+  order_id?: string;
+  order_type?: number;
+  pay_reason?: string;
+  pay_method?: string;
+  pay_status?: number;
+}
+
+/**
+ * Ad event properties.
+ * @see AnalyticsHelper.trackAdLoadEvent
+ */
+export interface AdProperties extends EventProperties {
+  ad_platform?: string;
+  waterfall_id?: string;
+  source_id?: string;
+  ad_type?: string;
+  ad_network?: string;
+}
+
+// ─── SDK interface ────────────────────────────────────────────────────────────
+
+/**
+ * Extended SDK interface that wraps the original EasAnalyticsAPI.
+ * Exposes the same methods as the original SDK for type-safe access.
+ */
 export interface AnalyticsSDK extends EasAnalyticsAPI {}
 
-export {};
+// Re-export EasAnalyticsAPI so consumers can reference it directly
+export { EasAnalyticsAPI };

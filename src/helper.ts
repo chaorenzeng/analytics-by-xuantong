@@ -15,71 +15,26 @@
  * 6. Start SDK - AnalyticsHelper.start()
  */
 import analytics, { registerSdkClass } from './index';
-import { AnalyticsConfig, EventProperties, UserProperties } from './types';
+import type {
+  AnalyticsConfig,
+  EventProperties,
+  UserProperties,
+  PageViewProperties,
+  ClickProperties,
+  EcommerceProperties,
+} from './types';
 
 // Re-export registerSdkClass for external use
 export { registerSdkClass };
 
-/**
- * Page view properties interface
- */
-export interface PageViewProperties extends EventProperties {
-  page_name?: string;
-  page_url?: string;
-  page_title?: string;
-  referrer?: string;
-}
-
-/**
- * Click event properties interface
- */
-export interface ClickProperties extends EventProperties {
-  element_id?: string;
-  element_text?: string;
-  element_type?: string;
-  page_name?: string;
-  module_name?: string;
-}
-
-/**
- * E-commerce event properties interface
- */
-export interface EcommerceProperties extends EventProperties {
-  product_id?: string;
-  product_name?: string;
-  product_category?: string;
-  product_price?: number;
-  quantity?: number;
-  order_id?: string;
-  shop_id?: string;
-  shop_name?: string;
-}
-
-/**
- * Payment event properties interface
- */
-export interface PaymentProperties extends EventProperties {
-  pay_amount?: number;
-  original_amount?: number;
-  product_id?: string;
-  currency?: string;
-  order_id?: string;
-  order_type?: number;
-  pay_reason?: string;
-  pay_method?: string;
-  pay_status?: number;
-}
-
-/**
- * Ad event properties interface
- */
-export interface AdProperties extends EventProperties {
-  ad_platform?: string;
-  waterfall_id?: string;
-  source_id?: string;
-  ad_type?: string;
-  ad_network?: string;
-}
+// Re-export all types so consumers can import from './helper' if preferred
+export type {
+  PageViewProperties,
+  ClickProperties,
+  EcommerceProperties,
+  PaymentProperties,
+  AdProperties,
+} from './types';
 
 /** Safely get current page path (compatible with Node.js) */
 function getPathname(): string {

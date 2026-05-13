@@ -29,7 +29,7 @@
  * - In server environments (Node.js/egg), inject EasAnalyticsAPI via registerSdkClass()
  * - In browser, SDK auto-detects from globalThis.EasAnalyticsAPI or window.EasAnalyticsAPI
  */
-import { AnalyticsConfig, EventProperties, UserProperties, AnalyticsSDK } from './types';
+import type { AnalyticsConfig, EventProperties, UserProperties, AnalyticsSDK } from './types';
 
 /** Globally registered EasAnalyticsAPI constructor (for server-side injection) */
 let _registeredSdkClass: (new (param: object) => AnalyticsSDK) | null = null;
