@@ -1,58 +1,58 @@
 /**
- * 玄通数据埋点 SDK 类型定义
+ * Xuantong Analytics SDK Type Definitions
  *
- * 官方文档版本：5.3.4
+ * Official SDK version: 5.3.4
  *
- * 根据官方文档：
- * 1. 用户识别规则：访客ID(__did)、账号ID(__bid)、玄通用户ID(__fid)
- * 2. 属性规范：事件属性、用户属性、公共事件属性
- * 3. 初始化顺序：创建实例 → 设置访客ID/账户ID → 设置公共属性 → 调用init()
+ * Per official docs:
+ * 1. User identification: visitor ID (__did), account ID (__bid), Xuantong user ID (__fid)
+ * 2. Property conventions: event properties, user properties, super properties
+ * 3. Initialization order: create instance → set visitor/account ID → set super properties → call init()
  *
- * 系统预置字段（需自行上报）：
- * - __activite_days: 活跃天数，使用 userAdd 每日首次打开调用一次
- * - __first_start_time: 首次启动时间（十位时间戳），使用 userSetOnce 游戏首次启动调用一次
- * - __first_version: 首次登录版本号，使用 userSetOnce 游戏首次启动调用一次
+ * System preset properties (need to report manually):
+ * - __activite_days: Active days, call userAdd once daily on first open
+ * - __first_start_time: First start time (Unix timestamp), call userSetOnce on first app launch
+ * - __first_version: First login version, call userSetOnce on first app launch
  *
- * 系统预置事件（需自行上报）：
- * - launch: 应用启动，记录APP打开
- * - userlogin: 用户登录，记录用户登录帐号
- * - eas_app_end: 用户关闭APP，记录关闭APP和调入后台
+ * System preset events (need to report manually):
+ * - launch: App launch, records app open
+ * - userlogin: User login, records user account login
+ * - eas_app_end: App close, records app close and background transition
  */
 
 /**
- * 玄通 SDK 配置参数接口
+ * Xuantong SDK Configuration Interface
  *
- * 必填参数：
- * - appId: 项目 APP ID，必需，可在玄通数据后台项目管理页查看
- * - requestUrl: 上报地址，必需
- *   - 国内：https://e5log1.fineboost.cn/track/h5/
- *   - 国外：https://e5log1.fineboost.com/track/h5/
- * - regUrl: 请求reg地址，必需
- *   - 国内：https://spatial.fineboost.cn/egs
- *   - 国外：https://spatial.fineboost.com/egs
- * - fidUrl: 请求fid地址，必需
- *   - 国内：https://epcfg.fineboost.cn/sapi/v5
- *   - 国外：https://epcfg.fineboost.com/sapi/v5
- * - pkgName: 包名（平台应用id），根据规则上传
- * - currentVersion: 当前版本，游戏/应用当前版本号
- * - store: 投放市场，国内涉及方投归因小游戏必须按规则填写
- *   - 微信: wx
- *   - 抖音: tt
- *   - 美团: mt
+ * Required parameters:
+ * - appId: Project APP ID, required, view in Xuantong backend project management
+ * - requestUrl: Report endpoint, required
+ *   - CN: https://e5log1.fineboost.cn/track/h5/
+ *   - Global: https://e5log1.fineboost.com/track/h5/
+ * - regUrl: Reg endpoint, required
+ *   - CN: https://spatial.fineboost.cn/egs
+ *   - Global: https://spatial.fineboost.com/egs
+ * - fidUrl: FID endpoint, required
+ *   - CN: https://epcfg.fineboost.cn/sapi/v5
+ *   - Global: https://epcfg.fineboost.com/sapi/v5
+ * - pkgName: Package name (platform app ID), upload per rules
+ * - currentVersion: Current version, game/app current version number
+ * - store: Distribution store, required for attribution-enabled mini-games
+ *   - WeChat: wx
+ *   - Douyin: tt
+ *   - Meituan: mt
  *
- * 可选参数：
- * - logShow: 日志打印，默认true，false不输出log日志
- * - cors: 跨域配置，默认false，true支持跨域【5.2.3及以上版本支持】
- * - enable: 是否启用埋点，默认true
- * - debug: 调试模式，默认false，开启后输出调试日志
- * - gettimeUrl: 获取服务器时间戳地址（可选），调用getTime接口必须配置
- *   - 国内：https://spatial.fineboost.cn/gettime
- *   - 国外：https://spatial.fineboost.com/gettime
- * - attrInfoUrl: 方投归因信息地址（可选），调用getAttrInfo接口必须配置
- *   - 国内：https://ft-att.fineboost.cn/attr/v1/getInfo
- * - testMode: 测试模式，1上报测试数据，默认0【5.2.3及以上版本支持】
+ * Optional parameters:
+ * - logShow: Enable log output, default true, false disables log output
+ * - cors: CORS config, default false, true enables CORS support [v5.2.3+]
+ * - enable: Enable tracking, default true
+ * - debug: Debug mode, default false, enables debug logs when true
+ * - gettimeUrl: Server timestamp endpoint (optional), required for getTime interface
+ *   - CN: https://spatial.fineboost.cn/gettime
+ *   - Global: https://spatial.fineboost.com/gettime
+ * - attrInfoUrl: Attribution info endpoint (optional), required for getAttrInfo interface
+ *   - CN: https://ft-att.fineboost.cn/attr/v1/getInfo
+ * - testMode: Test mode, 1=report test data, default 0 [v5.2.3+]
  *
- * 注意：请求域名在微信、抖音小游戏后台request合法域名字段需配置
+ * Note: Request domains need to be configured in WeChat/Douyin mini-game backend request domain settings.
  */
 export interface AnalyticsConfig {
   appId: string;
@@ -72,24 +72,24 @@ export interface AnalyticsConfig {
 }
 
 /**
- * 事件属性接口
+ * Event Properties Interface
  *
- * 根据官方属性规范：
- * - 事件名：字母开头，可包含数字、字母和下划线，长度最大50字符
- * - 属性名：字母开头，可包含字母和下划线，长度最大50字符，不可以"__"开头
- * - 数据类型：string、int、numeric、double、datetime、timestamp、boolean、array
+ * Per official property conventions:
+ * - Event names: start with letter, can contain numbers, letters, underscores, max 50 chars
+ * - Property names: start with letter, can contain letters and underscores, max 50 chars, cannot start with "__"
+ * - Data types: string, int, numeric, double, datetime, timestamp, boolean, array
  */
 export interface EventProperties {
   [key: string]: string | number | boolean | Date | undefined | null | any[];
 }
 
 /**
- * 用户属性接口
+ * User Properties Interface
  *
- * 用户属性分类（根据官方文档）：
- * 1. 固定属性：注册时间、注册来源渠道、性别、用户名、首次付费时间等（使用 userSetOnce）
- * 2. 最新状态：最后上线时间、最后付费时间等（使用 userSet）
- * 3. 累计值：累计付费次数、累计付费金额、累计登录次数等（使用 userAdd）
+ * User property categories (per official docs):
+ * 1. Fixed properties: registration time, registration channel, gender, username, first payment time, etc. (use userSetOnce)
+ * 2. Latest state: last online time, last payment time, etc. (use userSet)
+ * 3. Cumulative values: total payment count, total payment amount, total login count, etc. (use userAdd)
  */
 export interface UserProperties {
   [key: string]: string | number | boolean | Date | undefined | null | any[];

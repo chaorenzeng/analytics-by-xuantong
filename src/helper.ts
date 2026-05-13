@@ -1,27 +1,27 @@
 /**
- * 玄通数据埋点工具类
+ * Xuantong Analytics Helper Class
  *
- * 官方文档版本：5.3.4
+ * Official SDK version: 5.3.4
  *
- * 提供简化的埋点接口，封装了常见的事件追踪和用户属性设置方法
- * 适用于电商网站场景，包含页面浏览、点击、商品、订单、支付等常见事件
+ * Provides simplified tracking interfaces, encapsulating common event tracking and user property methods.
+ * Suitable for e-commerce scenarios, including page views, clicks, products, orders, payments, etc.
  *
- * 根据官方最佳实践，完整的初始化流程：
- * 1. 创建实例（传入配置）- AnalyticsHelper.init()
- * 2. 设置访客ID - AnalyticsHelper.setVisitor(visitorId)
- * 3. 设置账户ID - AnalyticsHelper.login(userId)
- * 4. 设置OpenID - AnalyticsHelper.setOpenid(openid)（需开通方投归因）
- * 5. 设置公共属性 - AnalyticsHelper.setSuperProperties(properties)
- * 6. 启动SDK - AnalyticsHelper.start()
+ * Following official best practices, the complete initialization flow is:
+ * 1. Create instance (pass config) - AnalyticsHelper.init()
+ * 2. Set visitor ID - AnalyticsHelper.setVisitor(visitorId)
+ * 3. Set account ID - AnalyticsHelper.login(userId)
+ * 4. Set OpenID - AnalyticsHelper.setOpenid(openid) (requires attribution feature)
+ * 5. Set super properties - AnalyticsHelper.setSuperProperties(properties)
+ * 6. Start SDK - AnalyticsHelper.start()
  */
 import analytics, { registerSdkClass } from './index';
 import { AnalyticsConfig, EventProperties, UserProperties } from './types';
 
-// 重新导出 registerSdkClass 供外部使用
+// Re-export registerSdkClass for external use
 export { registerSdkClass };
 
 /**
- * 页面浏览属性接口
+ * Page view properties interface
  */
 export interface PageViewProperties extends EventProperties {
   page_name?: string;
@@ -31,7 +31,7 @@ export interface PageViewProperties extends EventProperties {
 }
 
 /**
- * 点击事件属性接口
+ * Click event properties interface
  */
 export interface ClickProperties extends EventProperties {
   element_id?: string;
@@ -42,7 +42,7 @@ export interface ClickProperties extends EventProperties {
 }
 
 /**
- * 电商事件属性接口
+ * E-commerce event properties interface
  */
 export interface EcommerceProperties extends EventProperties {
   product_id?: string;
@@ -56,7 +56,7 @@ export interface EcommerceProperties extends EventProperties {
 }
 
 /**
- * 支付事件属性接口
+ * Payment event properties interface
  */
 export interface PaymentProperties extends EventProperties {
   pay_amount?: number;
@@ -71,7 +71,7 @@ export interface PaymentProperties extends EventProperties {
 }
 
 /**
- * 广告事件属性接口
+ * Ad event properties interface
  */
 export interface AdProperties extends EventProperties {
   ad_platform?: string;
@@ -81,7 +81,7 @@ export interface AdProperties extends EventProperties {
   ad_network?: string;
 }
 
-/** 安全获取当前页面路径（兼容 Node.js 环境） */
+/** Safely get current page path (compatible with Node.js) */
 function getPathname(): string {
   if (typeof window !== 'undefined' && window.location) {
     return window.location.pathname;
@@ -89,7 +89,7 @@ function getPathname(): string {
   return '';
 }
 
-/** 安全获取当前页面 URL（兼容 Node.js 环境） */
+/** Safely get current page URL (compatible with Node.js) */
 function getHref(): string {
   if (typeof window !== 'undefined' && window.location) {
     return window.location.href;
@@ -97,7 +97,7 @@ function getHref(): string {
   return '';
 }
 
-/** 安全获取当前页面标题（兼容 Node.js 环境） */
+/** Safely get current page title (compatible with Node.js) */
 function getTitle(): string {
   if (typeof document !== 'undefined') {
     return document.title;
@@ -105,7 +105,7 @@ function getTitle(): string {
   return '';
 }
 
-/** 安全获取来源页面 URL（兼容 Node.js 环境） */
+/** Safely get referrer URL (compatible with Node.js) */
 function getReferrer(): string {
   if (typeof document !== 'undefined') {
     return document.referrer;
@@ -114,17 +114,17 @@ function getReferrer(): string {
 }
 
 /**
- * AnalyticsHelper 工具类
+ * AnalyticsHelper utility class
  *
- * 提供静态方法封装，简化埋点调用
+ * Provides static method wrappers for simplified tracking calls.
  */
 export class AnalyticsHelper {
   /**
-   * 初始化 SDK（第一步）
+   * Initialize SDK (Step 1)
    *
-   * 从 clientConfig 获取配置并创建 SDK 实例
-   * 此方法仅创建实例，不触发初始化
-   * 后续需要调用 start() 触发 init() 上报缓存队列
+   * Gets config from parameters and creates SDK instance.
+   * This method only creates the instance and does not trigger initialization.
+   * Then call start() to trigger init() and report cached queue.
    */
   static init(config: AnalyticsConfig): void {
     if (config) {
@@ -133,35 +133,35 @@ export class AnalyticsHelper {
   }
 
   /**
-   * 设置访客ID（第二步 - 可选）
+   * Set visitor ID (Step 2 - optional)
    *
-   * 用户未登录状态下的唯一标识，相同用户必须一致
-   * 根据官方规则：
-   * - 访客ID (__did) 长度必须在 20-36 位之间
-   * - 必须在 start() 之前调用
+   * Unique identifier for unauthenticated users. Must be consistent for the same user.
+   * Per official rules:
+   * - Visitor ID (__did) length must be 20-36 characters
+   * - Must be called before start()
    *
-   * @param visitor 访客ID（20-36位字符串）
+   * @param visitor Visitor ID (20-36 chars string)
    */
   static setVisitor(visitor: string): void {
     analytics.setVisitor(visitor);
   }
 
   /**
-   * 用户登录（第三步 - 可选）
+   * User login (Step 3 - optional)
    *
-   * 设置账户ID (__bid)，用户登录后的账户标识
-   * 根据官方规则：
-   * - 账户ID 长度必须大于 6 位
-   * - 必须在 start() 之前调用
+   * Sets account ID (__bid), account identifier after user login.
+   * Per official rules:
+   * - Account ID length must be > 6 characters
+   * - Must be called before start()
    *
-   * @param userId 账户ID（大于6位字符串）
+   * @param userId Account ID (>6 chars string)
    */
   static login(userId: string): void {
     analytics.login(userId);
   }
 
   /**
-   * 设置 OpenID（第四步 - 可选）
+   * Set OpenID (Step 4 - optional)
    *
    * @param openid OpenID
    */
@@ -170,37 +170,37 @@ export class AnalyticsHelper {
   }
 
   /**
-   * 设置公共属性（第五步 - 可选）
+   * Set super properties (Step 5 - optional)
    *
-   * @param properties 公共属性对象
+   * @param properties Super properties object
    */
   static setSuperProperties(properties: EventProperties): void {
     analytics.setSuperProperties(properties);
   }
 
   /**
-   * 启动 SDK（第六步）
+   * Start SDK (Step 6)
    *
-   * 调用 SDK 的 init() 方法，触发缓存队列的事件上报
-   * 应在设置完访客ID、账户ID、openid、公共属性后调用
+   * Calls the SDK's init() method and triggers reporting of cached queue events.
+   * Should be called after setting visitor ID, account ID, openid, and super properties.
    */
   static start(): void {
     analytics.start();
   }
 
   /**
-   * 用户登出
+   * User logout
    */
   static logout(): void {
     analytics.logout();
   }
 
   /**
-   * 页面浏览事件
+   * Page view event
    *
-   * 自动填充默认属性：页面名称、URL、标题、来源
+   * Auto-fills default properties: page name, URL, title, referrer.
    *
-   * @param properties 页面浏览属性（可选）
+   * @param properties Page view properties (optional)
    */
   static trackPageView(properties?: PageViewProperties): void {
     const defaultProperties: PageViewProperties = {
@@ -214,9 +214,9 @@ export class AnalyticsHelper {
   }
 
   /**
-   * 点击事件
+   * Click event
    *
-   * @param properties 点击事件属性
+   * @param properties Click event properties
    */
   static trackClick(properties: ClickProperties): void {
     const defaultProperties: ClickProperties = {
@@ -227,135 +227,135 @@ export class AnalyticsHelper {
   }
 
   /**
-   * 自定义事件
+   * Custom event
    *
-   * @param eventName 事件名称（字母开头，可包含数字、字母和下划线，最大50字符）
-   * @param properties 事件属性（可选）
+   * @param eventName Event name (start with letter, can contain numbers, letters, underscores, max 50 chars)
+   * @param properties Event properties (optional)
    */
   static trackCustomEvent(eventName: string, properties?: EventProperties): void {
     analytics.track(eventName, properties);
   }
 
   /**
-   * 商品浏览事件
+   * Product view event
    *
-   * @param properties 商品属性
+   * @param properties Product properties
    */
   static trackProductView(properties: EcommerceProperties): void {
     analytics.track('product_view', properties);
   }
 
   /**
-   * 加入购物车事件
+   * Add to cart event
    *
-   * @param properties 商品属性
+   * @param properties Product properties
    */
   static trackAddToCart(properties: EcommerceProperties): void {
     analytics.track('add_to_cart', properties);
   }
 
   /**
-   * 移出购物车事件
+   * Remove from cart event
    *
-   * @param properties 商品属性
+   * @param properties Product properties
    */
   static trackRemoveFromCart(properties: EcommerceProperties): void {
     analytics.track('remove_from_cart', properties);
   }
 
   /**
-   * 结账事件
+   * Checkout event
    *
-   * @param properties 订单属性
+   * @param properties Order properties
    */
   static trackCheckout(properties: EcommerceProperties): void {
     analytics.track('checkout', properties);
   }
 
   /**
-   * 购买完成事件
+   * Purchase complete event
    *
-   * @param properties 订单属性
+   * @param properties Order properties
    */
   static trackPurchase(properties: EcommerceProperties): void {
     analytics.track('purchase', properties);
   }
 
   /**
-   * 搜索事件
+   * Search event
    *
-   * @param properties 搜索属性
+   * @param properties Search properties
    */
   static trackSearch(properties: EventProperties): void {
     analytics.track('search', properties);
   }
 
   /**
-   * 设置用户属性（覆盖）
+   * Set user properties (overwrite)
    *
-   * @param properties 用户属性
+   * @param properties User properties
    */
   static userSet(properties: UserProperties): void {
     analytics.userSet(properties);
   }
 
   /**
-   * 首次设置用户属性（不覆盖已有值）
+   * Set user properties once (no overwrite)
    *
-   * @param properties 用户属性
+   * @param properties User properties
    */
   static userSetOnce(properties: UserProperties): void {
     analytics.userSetOnce(properties);
   }
 
   /**
-   * 用户属性累加（数值型）
+   * Increment user properties (numeric)
    *
-   * @param properties 用户属性（值必须为数字类型）
+   * @param properties User properties (values must be numeric)
    */
   static userAdd(properties: UserProperties): void {
     analytics.userAdd(properties);
   }
 
   /**
-   * 用户属性数组追加
+   * Append to user property array
    *
-   * @param properties 用户属性（值必须为数组类型）
+   * @param properties User properties (values must be arrays)
    */
   static userAppend(properties: UserProperties): void {
     analytics.userAppend(properties);
   }
 
   /**
-   * 用户属性数组去重追加
+   * Unique append to user property array
    *
-   * @param properties 用户属性（值必须为数组类型）
+   * @param properties User properties (values must be arrays)
    */
   static userUniqAppend(properties: UserProperties): void {
     analytics.userUniqAppend(properties);
   }
 
   /**
-   * 删除用户属性
+   * Delete user property
    *
-   * @param attribute 要删除的属性名（字符串类型）
+   * @param attribute Property name to delete (string type)
    */
   static userUnset(attribute: string): void {
     analytics.userUnset(attribute);
   }
 
   /**
-   * 上报支付事件
+   * Track payment event
    *
-   * @param payAmount 付费金额（分）
-   * @param originalAmount 原始金额（元）
-   * @param productId 商品ID
-   * @param currency 货币类型
-   * @param orderId 订单号
-   * @param orderType 订单类型（1正常单，2测试单）
-   * @param payReason 付费原因
-   * @param payMethod 付费方式
-   * @param payStatus 付费状态（1成功，2处理中，3失败）
+   * @param payAmount Payment amount (in cents)
+   * @param originalAmount Original amount (in yuan)
+   * @param productId Product ID
+   * @param currency Currency type
+   * @param orderId Order number
+   * @param orderType Order type (1=normal, 2=test)
+   * @param payReason Payment reason
+   * @param payMethod Payment method
+   * @param payStatus Payment status (1=success, 2=processing, 3=failed)
    */
   static trackPayEvent(
     payAmount: number,
@@ -382,13 +382,13 @@ export class AnalyticsHelper {
   }
 
   /**
-   * 上报广告加载事件
+   * Track ad load event
    *
-   * @param adPlatform 广告聚合平台
-   * @param waterfallId 广告瀑布流ID
-   * @param sourceId 广告源ID
-   * @param adType 广告类型
-   * @param adNetwork 广告平台
+   * @param adPlatform Ad aggregation platform
+   * @param waterfallId Ad waterfall ID
+   * @param sourceId Ad source ID
+   * @param adType Ad type
+   * @param adNetwork Ad network
    */
   static trackAdLoadEvent(
     adPlatform: string,
@@ -407,27 +407,27 @@ export class AnalyticsHelper {
   }
 
   /**
-   * 获取设备指纹ID（__fid）
+   * Get device fingerprint ID (__fid)
    *
-   * @returns 设备指纹ID
+   * @returns Device fingerprint ID
    */
   static getFid(): string {
     return analytics.getFid();
   }
 
   /**
-   * 获取地区
+   * Get region
    *
-   * @returns 地区代码
+   * @returns Region code
    */
   static getRegion(): string {
     return analytics.getRegion();
   }
 
   /**
-   * 检查 SDK 是否已初始化
+   * Check if SDK has been initialized
    *
-   * @returns 是否已初始化
+   * @returns Whether initialized
    */
   static isInitialized(): boolean {
     return analytics.isInitialized();
