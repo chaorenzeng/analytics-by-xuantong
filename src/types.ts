@@ -163,9 +163,9 @@ export interface AnalyticsConfig {
   requestUrl: string;
   regUrl: string;
   fidUrl: string;
-  pkgName: string;
   currentVersion: string;
-  store: string;
+  pkgName?: string;
+  store?: string;
   logShow?: boolean;
   cors?: boolean;
   enable?: boolean;

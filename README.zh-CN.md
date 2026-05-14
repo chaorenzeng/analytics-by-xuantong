@@ -14,20 +14,45 @@ npm install analytics-by-xuantong
 
 ---
 
-## 快速开始
+## 引入玄通 SDK
 
-### 浏览器端（前端）
+本包提供两种方式引入玄通底层 JS：
 
-首先，在 HTML 模板中引入官方玄通 SDK：
+### 方式一：使用内置 SDK（推荐，开箱即用）
+
+包内已内置 `vendor/easdata.yifan.min.js`，无需额外下载。
+
+**浏览器（HTML 模板中引入）：**
+
+```html
+<script src="node_modules/analytics-by-xuantong/vendor/easdata.yifan.min.js"></script>
+```
+
+**Node.js 服务端（Egg）：**
+
+```javascript
+const { registerSdkClass } = require('analytics-by-xuantong');
+const EasAnalyticsAPI = require('analytics-by-xuantong/vendor/easdata.yifan.min.js');
+
+registerSdkClass(EasAnalyticsAPI);
+```
+
+### 方式二：使用官方 CDN / 自行下载
+
+手动将官方 JS 放到项目目录，在 HTML 模板中引入：
 
 ```html
 <script src="/public/assets/js/easdata.yifan.min.js"></script>
 ```
 
-然后在代码中使用：
+---
+
+## 快速开始
+
+### 浏览器端（前端）
 
 ```typescript
-import AnalyticsHelper from 'analytics-by-xuantong/helper';
+import AnalyticsHelper, { AnalyticsConfig } from 'analytics-by-xuantong';
 
 // 1. 初始化 SDK（创建实例）
 AnalyticsHelper.init({
@@ -68,7 +93,12 @@ AnalyticsHelper.trackPageView({ page_name: 'home' });
 ```javascript
 // app.js 或插件入口
 const { registerSdkClass } = require('analytics-by-xuantong');
-const EasAnalyticsAPI = require('./vendor/easdata.yifan.min.js'); // 你的 SDK 路径
+
+// 方式一：使用内置 SDK（推荐）
+const EasAnalyticsAPI = require('analytics-by-xuantong/vendor/easdata.yifan.min.js');
+
+// 方式二：自定义路径
+// const EasAnalyticsAPI = require('./vendor/easdata.yifan.min.js');
 
 // 注入构造函数（仅需调用一次）
 registerSdkClass(EasAnalyticsAPI);
@@ -76,7 +106,7 @@ registerSdkClass(EasAnalyticsAPI);
 
 ```javascript
 // 业务代码
-const { AnalyticsHelper } = require('analytics-by-xuantong/helper');
+import AnalyticsHelper from 'analytics-by-xuantong/helper';
 
 AnalyticsHelper.init({
   appId: 'your_app_id',
@@ -100,26 +130,26 @@ AnalyticsHelper.trackCustomEvent('user_pay', { order_id: 'xxx', amount: 100 });
 
 ### 初始化
 
-#### `AnalyticsHelper.init(config: AnalyticsConfig)`
+#### `AnalyticsHelper.init(config?: AnalyticsConfig)`
 
 使用提供的配置创建 SDK 实例。仅创建实例，不触发上报。需调用 `start()` 后才开始上报。
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| appId | string | ✅ | 项目 APP ID |
-| requestUrl | string | ✅ | 上报地址（国内：`https://e5log1.fineboost.cn/track/h5/`） |
-| regUrl | string | ✅ | 注册地址（国内：`https://spatial.fineboost.cn/egs`） |
-| fidUrl | string | ✅ | FID 地址（国内：`https://epcfg.fineboost.cn/sapi/v5`） |
-| pkgName | string | ✅ | 包名（平台应用 ID） |
-| currentVersion | string | ✅ | 当前版本号 |
-| store | string | ✅ | 渠道平台（`wx`/`tt`/`mt`） |
-| logShow | boolean | ❌ | 是否打印日志，默认 false |
-| cors | boolean | ❌ | CORS 配置，默认 true |
-| enable | boolean | ❌ | 是否启用 SDK，默认 true |
-| debug | boolean | ❌ | 调试模式，默认 false |
-| gettimeUrl | string | ❌ | 服务器时间戳接口地址 |
-| attrInfoUrl | string | ❌ | 归因信息接口地址 |
-| testMode | number | ❌ | 测试模式（1 = 上报测试数据） |
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| appId | string | 项目 APP ID |
+| requestUrl | string | 上报地址（国内：`https://e5log1.fineboost.cn/track/h5/`） |
+| regUrl | string | 注册地址（国内：`https://spatial.fineboost.cn/egs`） |
+| fidUrl | string | FID 地址（国内：`https://epcfg.fineboost.cn/sapi/v5`） |
+| pkgName | string | 包名（平台应用 ID） |
+| currentVersion | string | 当前版本号 |
+| store | string | 渠道平台（`wx`/`tt`/`mt`） |
+| logShow | boolean | 是否打印日志，默认 false |
+| cors | boolean | CORS 配置，默认 true |
+| enable | boolean | 是否启用 SDK，默认 true |
+| debug | boolean | 调试模式，默认 false |
+| gettimeUrl | string | 服务器时间戳接口地址 |
+| attrInfoUrl | string | 归因信息接口地址 |
+| testMode | number | 测试模式（1 = 上报测试数据） |
 
 #### `AnalyticsHelper.start()`
 
@@ -227,10 +257,17 @@ const ready = AnalyticsHelper.isInitialized();
 ## 模块引入方式
 
 ```typescript
-// 主入口（Analytics 类）
-import analytics, { Analytics, registerSdkClass } from 'analytics-by-xuantong';
+// 主入口（Analytics 类 + AnalyticsHelper + 所有类型）
+import AnalyticsHelper, {
+  registerSdkClass,
+  AnalyticsConfig,
+  EventProperties,
+  PageViewProperties,
+  ClickProperties,
+  EcommerceProperties,
+} from 'analytics-by-xuantong';
 
-// Helper 入口
+// Helper 子路径入口
 import AnalyticsHelper, { registerSdkClass } from 'analytics-by-xuantong/helper';
 
 // 仅引入类型
@@ -246,16 +283,3 @@ import type { AnalyticsConfig, EventProperties, UserProperties } from 'analytics
 3. **账号 ID 长度限制**：账号 ID 必须 > 6 个字符；访客 ID 必须为 20-36 个字符
 4. **不要重复调用 init()**：多次调用 `init()` 会导致追踪数据异常
 5. **服务端必须注入**：在服务端初始化前需先调用 `registerSdkClass(EasAnalyticsAPI)`
-
----
-
-## 发布到 npm
-
-```bash
-# 构建
-npm run build
-
-# 发布（需要先登录 npm）
-npm login
-npm publish
-```

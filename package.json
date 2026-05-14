@@ -28,10 +28,12 @@
     },
     "./types": {
       "types": "./dist/types/types.d.ts"
-    }
+    },
+    "./vendor/easdata.yifan.min.js": "./vendor/easdata.yifan.min.js"
   },
   "files": [
     "dist",
+    "vendor",
     "README.md",
     "README.zh-CN.md"
   ],

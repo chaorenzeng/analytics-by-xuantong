@@ -14,20 +14,45 @@ npm install analytics-by-xuantong
 
 ---
 
-## Quick Start
+## Including the Xuantong SDK
 
-### Browser (Frontend)
+Two options for including the underlying Xuantong JS:
 
-First, include the official Xuantong SDK in your HTML template:
+### Option 1: Use the bundled SDK (recommended, zero config)
+
+This package ships with `vendor/easdata.yifan.min.js`. No extra download needed.
+
+**Browser (HTML template):**
+
+```html
+<script src="node_modules/analytics-by-xuantong/vendor/easdata.yifan.min.js"></script>
+```
+
+**Node.js server (Egg):**
+
+```javascript
+const { registerSdkClass } = require('analytics-by-xuantong');
+const EasAnalyticsAPI = require('analytics-by-xuantong/vendor/easdata.yifan.min.js');
+
+registerSdkClass(EasAnalyticsAPI);
+```
+
+### Option 2: Use the official CDN / bring your own
+
+Include the official JS manually in your HTML template:
 
 ```html
 <script src="/public/assets/js/easdata.yifan.min.js"></script>
 ```
 
-Then use it in your code:
+---
+
+## Quick Start
+
+### Browser (Frontend)
 
 ```typescript
-import AnalyticsHelper from 'analytics-by-xuantong/helper';
+import AnalyticsHelper, { AnalyticsConfig } from 'analytics-by-xuantong';
 
 // 1. Initialize SDK (create instance)
 AnalyticsHelper.init({
@@ -68,7 +93,12 @@ AnalyticsHelper.trackPageView({ page_name: 'home' });
 ```javascript
 // app.js or plugin entry
 const { registerSdkClass } = require('analytics-by-xuantong');
-const EasAnalyticsAPI = require('./vendor/easdata.yifan.min.js'); // your SDK path
+
+// Option 1: use bundled SDK (recommended)
+const EasAnalyticsAPI = require('analytics-by-xuantong/vendor/easdata.yifan.min.js');
+
+// Option 2: custom path
+// const EasAnalyticsAPI = require('./vendor/easdata.yifan.min.js');
 
 // Inject constructor (only once)
 registerSdkClass(EasAnalyticsAPI);
@@ -76,7 +106,7 @@ registerSdkClass(EasAnalyticsAPI);
 
 ```javascript
 // Business code
-const { AnalyticsHelper } = require('analytics-by-xuantong/helper');
+import AnalyticsHelper from 'analytics-by-xuantong/helper';
 
 AnalyticsHelper.init({
   appId: 'your_app_id',
@@ -100,26 +130,26 @@ AnalyticsHelper.trackCustomEvent('user_pay', { order_id: 'xxx', amount: 100 });
 
 ### Initialization
 
-#### `AnalyticsHelper.init(config: AnalyticsConfig)`
+#### `AnalyticsHelper.init(config?: AnalyticsConfig)`
 
 Creates an SDK instance with the provided config. Only creates the instance, does not trigger reporting. Call `start()` to begin.
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| appId | string | ✅ | Project APP ID |
-| requestUrl | string | ✅ | Report endpoint (CN: `https://e5log1.fineboost.cn/track/h5/`) |
-| regUrl | string | ✅ | Reg endpoint (CN: `https://spatial.fineboost.cn/egs`) |
-| fidUrl | string | ✅ | FID endpoint (CN: `https://epcfg.fineboost.cn/sapi/v5`) |
-| pkgName | string | ✅ | Package name (platform app ID) |
-| currentVersion | string | ✅ | Current version |
-| store | string | ✅ | Distribution store (`wx`/`tt`/`mt`) |
-| logShow | boolean | ❌ | Enable log output, default false |
-| cors | boolean | ❌ | CORS config, default true |
-| enable | boolean | ❌ | Enable SDK, default true |
-| debug | boolean | ❌ | Debug mode, default false |
-| gettimeUrl | string | ❌ | Server timestamp endpoint |
-| attrInfoUrl | string | ❌ | Attribution info endpoint |
-| testMode | number | ❌ | Test mode (1=report test data) |
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| appId | string | Project APP ID |
+| requestUrl | string | Report endpoint (CN: `https://e5log1.fineboost.cn/track/h5/`) |
+| regUrl | string | Reg endpoint (CN: `https://spatial.fineboost.cn/egs`) |
+| fidUrl | string | FID endpoint (CN: `https://epcfg.fineboost.cn/sapi/v5`) |
+| pkgName | string | Package name (platform app ID) |
+| currentVersion | string | Current version |
+| store | string | Distribution store (`wx`/`tt`/`mt`) |
+| logShow | boolean | Enable log output, default false |
+| cors | boolean | CORS config, default true |
+| enable | boolean | Enable SDK, default true |
+| debug | boolean | Debug mode, default false |
+| gettimeUrl | string | Server timestamp endpoint |
+| attrInfoUrl | string | Attribution info endpoint |
+| testMode | number | Test mode (1=report test data) |
 
 #### `AnalyticsHelper.start()`
 
@@ -227,10 +257,17 @@ const ready = AnalyticsHelper.isInitialized();
 ## Module Imports
 
 ```typescript
-// Main entry (Analytics class)
-import analytics, { Analytics, registerSdkClass } from 'analytics-by-xuantong';
+// Main entry (Analytics class + AnalyticsHelper + all types)
+import AnalyticsHelper, {
+  registerSdkClass,
+  AnalyticsConfig,
+  EventProperties,
+  PageViewProperties,
+  ClickProperties,
+  EcommerceProperties,
+} from 'analytics-by-xuantong';
 
-// Helper entry
+// Helper sub-path entry
 import AnalyticsHelper, { registerSdkClass } from 'analytics-by-xuantong/helper';
 
 // Types only
@@ -246,16 +283,3 @@ import type { AnalyticsConfig, EventProperties, UserProperties } from 'analytics
 3. **Account ID length**: Account ID must be > 6 chars; Visitor ID must be 20-36 chars
 4. **Don't call init() twice**: Calling `init()` multiple times causes tracking data anomalies
 5. **Server injection required**: Call `registerSdkClass(EasAnalyticsAPI)` before initializing on server-side
-
----
-
-## Publish to npm
-
-```bash
-# Build
-npm run build
-
-# Publish (requires npm login)
-npm login
-npm publish
-```
