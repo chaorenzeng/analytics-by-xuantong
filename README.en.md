@@ -285,3 +285,82 @@ import type { AnalyticsConfig, EventProperties, UserProperties } from 'analytics
 3. **Account ID length**: Account ID must be > 6 chars; Visitor ID must be 20-36 chars
 4. **Don't call init() twice**: Calling `init()` multiple times causes tracking data anomalies
 5. **Server injection required**: Call `registerSdkClass(EasAnalyticsAPI)` before initializing on server-side
+
+---
+
+## E-commerce Standard Tracking (Bonus)
+
+> ⚠️ **Note**: This module is based on the "Standard E-commerce Tracking Plan" and is a customized encapsulation for specific business scenarios. Due to business differences, this plan may not be suitable for all projects. It is provided for reference only for developers with similar needs.
+
+`import { AnalyticsHelper, EcommerceEvent } from 'analytics-by-xuantong/helper';`
+
+### Event Enum `EcommerceEvent`
+
+| Constant | Event Name | Description |
+|----------|------------|-------------|
+| `LAUNCH` | `launch` | App launch |
+| `USER_REGISTER` | `user_register` | User registration |
+| `USER_LOGIN` | `userlogin` | User login |
+| `APP_END` | `eas_app_end` | App end |
+| `PAGE_VIEW` | `page_view` | Page view |
+| `CLICK` | `click` | Element click |
+| `SCROLL` | `scroll` | Page scroll |
+| `SHARE` | `share` | Share |
+| `SEARCH` | `search` | Search |
+| `PRODUCT_EXPOSE` | `product_expose` | Product exposure |
+| `PRODUCT_CLICK` | `product_click` | Product click |
+| `PRODUCT_DETAIL_VIEW` | `product_detail_view` | Product detail view |
+| `PRODUCT_DETAIL_DURATION` | `product_detail_duration` | Product detail duration |
+| `ADD_TO_CART` | `add_to_cart` | Add to cart |
+| `REMOVE_FROM_CART` | `remove_from_cart` | Remove from cart |
+| `CREATE_ORDER` | `create_order` | Create order |
+| `PAYMENT_SUCCESS` | `payment_success` | Payment success |
+| `PAYMENT_FAILURE` | `payment_failure` | Payment failure |
+| `FAVORITE` | `favorite` | Favorite |
+| `ONE_CLICK_UPLOAD` | `one_click_upload` | One-click upload |
+| `PRODUCT_SHARE` | `product_share` | Product share |
+| `SUBMIT_REVIEW` | `submit_review` | Submit review |
+
+### Tracking Methods
+
+```typescript
+// Basic events
+AnalyticsHelper.trackLaunch();                    // App launch
+AnalyticsHelper.trackUserRegister({ register_channel: 'wx' });  // User registration
+AnalyticsHelper.trackUserLogin({ login_type: 'phone' });        // User login
+AnalyticsHelper.trackAppEnd({ exit_type: 'normal' });          // App end
+
+// Behavior tracking
+AnalyticsHelper.trackPageView({ page_name: 'homepage', page_url: '/', duration: 30 });
+AnalyticsHelper.trackClick({ element_type: 'button', element_name: 'Buy Now' });
+AnalyticsHelper.trackScroll({ scroll_depth: 50 });
+AnalyticsHelper.trackShare({ share_target: 'wx', share_content: 'product_123' });
+AnalyticsHelper.trackSearch({ search_keyword: 'sneakers', search_result_count: 100 });
+
+// E-commerce flow
+AnalyticsHelper.trackProductExpose({ product_id: 'p001', product_name: 'Sneakers', price: 299, position: '0' });
+AnalyticsHelper.trackProductClick({ product_id: 'p001', source: 'recommend' });
+AnalyticsHelper.trackProductDetailView({ product_id: 'p001', stock_status: 'in_stock' });
+AnalyticsHelper.trackProductDetailDuration({ product_id: 'p001', duration: 120, is_view_gallery: 'true' });
+AnalyticsHelper.trackAddToCart({ product_id: 'p001', quantity: 1, sku_id: 'sku_red' });
+AnalyticsHelper.trackRemoveFromCart({ product_id: 'p001', cart_total: 3 });
+AnalyticsHelper.trackCreateOrder({ order_id: 'order_001', order_amount: 299 });
+AnalyticsHelper.trackPaymentSuccess({ order_id: 'order_001', payment_amount: 299, payment_method: 'wechat' });
+AnalyticsHelper.trackPaymentFailure({ order_id: 'order_001', fail_reason: 'Insufficient balance' });
+AnalyticsHelper.trackFavorite({ product_id: 'p001', action: 'add' });
+AnalyticsHelper.trackOneClickUpload({ ecommerce_platform: 'taobao', platform_type: 'domestic' });
+AnalyticsHelper.trackProductShare({ product_id: 'p001', share_target: 'wechat_friend' });
+AnalyticsHelper.trackSubmitReview({ product_id: 'p001', rating: 5, has_images: 'yes' });
+```
+
+### Enum Definitions (Reference)
+
+Enum definitions are preserved in the source code as standard references:
+
+- `PageName` - Page names: `homepage` | `category` | `product_detail` | `search_result` | `cart` | `checkout` | `order_confirm` | `payment` | `order_list` | `user_center` | `coupon_center`
+- `ElementType` - Element types: `button` | `link` | `image`
+- `ShareTarget` - Share targets: `wx` | `wb` | `qq_zone` | `qq_friend` | `link`
+- `StockStatus` - Stock status: `in_stock` | `out_of_stock` | `back_order`
+- `RegisterChannel` - Register channels: `wx` | `qq` | `tb` | `phone`
+
+> 💡 **Tip**: Parameter types are relaxed to `string`. You can pass new enum values directly without modifying the type definitions.
