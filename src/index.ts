@@ -894,15 +894,47 @@ export { registerSdkClass } from './registry';
 // Re-export AnalyticsHelper and all helper types from main entry for convenience
 // Consumers can import everything in one line:
 // import AnalyticsHelper, { AnalyticsConfig, PageViewProperties } from 'analytics-by-xuantong';
-export { AnalyticsHelper } from './helper';
+export { AnalyticsHelper, EcommerceEvent } from './helper';
+export type {
+  // 电商事件属性类型（从helper导出）
+  CommonProperties,
+  EcommercePageViewProperties as PageViewProperties,
+  EcommerceClickProperties as ClickProperties,
+  ScrollProperties,
+  ShareProperties,
+  ShareTarget,
+  SearchProperties,
+  ProductProperties,
+  ProductSource,
+  ProductExposeProperties,
+  ProductClickProperties,
+  ProductDetailViewProperties,
+  StockStatus,
+  ProductDetailDurationProperties,
+  CartProperties,
+  OrderProperties,
+  PaymentSuccessProperties,
+  PaymentFailureProperties,
+  FavoriteProperties,
+  OneClickUploadProperties,
+  ProductShareProperties,
+  SubmitReviewProperties,
+  EcommerceUserProperties,
+  // 枚举类型
+  RegisterChannel,
+  LoginType,
+  PageName,
+  ElementType,
+  EcommerceEventName,
+} from './helper';
+
+// 核心SDK类型（从types导出）
 export type {
   AnalyticsConfig,
   EventProperties,
   UserProperties,
-  PageViewProperties,
-  ClickProperties,
+  AnalyticsSDK,
   EcommerceProperties,
   PaymentProperties,
   AdProperties,
-  AnalyticsSDK,
 } from './types';

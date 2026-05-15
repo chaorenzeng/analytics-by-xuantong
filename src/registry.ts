@@ -12,6 +12,23 @@ type SdkClass = new (param: object) => object;
 let _registeredSdkClass: SdkClass | null = null;
 
 /**
+ * Get the global object across environments.
+ *
+ * Uses globalThis when available (ES2020 / Node 12+),
+ * falls back to window (browser).
+ *
+ * In Node.js < 12, this returns an empty object — but that's fine
+ * because server-side usage requires explicit `registerSdkClass()` anyway.
+ *
+ * Supports Node.js 10+ and all modern browsers.
+ */
+function getGlobal(): any {
+  if (typeof globalThis !== 'undefined') return globalThis;
+  if (typeof window !== 'undefined') return window;
+  return {};
+}
+
+/**
  * Register EasAnalyticsAPI constructor (server-side / Node.js usage)
  *
  * In server environments (e.g., egg), there is no window global object.
@@ -33,9 +50,11 @@ export function registerSdkClass(sdkClass: SdkClass): void {
 export function resolveSdkClass(): SdkClass | null {
   if (_registeredSdkClass) return _registeredSdkClass;
 
-  // Browser environment: globalThis / window
-  if (typeof globalThis !== 'undefined' && (globalThis as any).EasAnalyticsAPI) {
-    return (globalThis as any).EasAnalyticsAPI;
+  const g = getGlobal();
+
+  // Browser environment: EasAnalyticsAPI on global object (from vendor script)
+  if ((g as any).EasAnalyticsAPI) {
+    return (g as any).EasAnalyticsAPI;
   }
   if (typeof window !== 'undefined' && (window as any).EasAnalyticsAPI) {
     return (window as any).EasAnalyticsAPI;

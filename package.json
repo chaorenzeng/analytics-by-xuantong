@@ -1,14 +1,17 @@
 {
   "name": "analytics-by-xuantong",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "玄通数据埋点 SDK 封装，支持浏览器与 Node.js 两端使用，适配 egg 项目",
   "keywords": [
-    "analytics",
     "xuantong",
     "easdata",
-    "tracking",
+    "玄通",
+    "玄通埋点",
+    "玄通数据",
     "埋点",
-    "玄通数据"
+    "analytics",
+    "tracking",
+    "一帆"
   ],
   "author": "",
   "license": "MIT",
@@ -51,7 +54,7 @@
     "typescript": "^5.3.3"
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=8.0.0"
   },
   "repository": {
     "type": "git",
