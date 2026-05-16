@@ -246,6 +246,23 @@ function ProductCard({ productId }) {
     </button>
   );
 }
+
+// Class component usage (direct reference to instantiated singleton)
+import { analyticsHelper } from './03-with-context';
+
+class ProductCardClass extends Component {
+  componentDidMount() {
+    analyticsHelper.track(EcommerceEvent.PRODUCT_EXPOSE, {
+      product_id: this.props.productId,
+    });
+  }
+
+  handleClick = () => {
+    analyticsHelper.track(EcommerceEvent.PRODUCT_CLICK, {
+      product_id: this.props.productId,
+    });
+  };
+}
 ```
 
 > More examples: [examples/react/](./examples/react/)

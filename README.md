@@ -236,7 +236,7 @@ function AnalyticsProvider({ children, config, userId }) {
   );
 }
 
-// 组件中使用
+// 函数组件中使用
 function ProductCard({ productId }) {
   const { track } = useContext(AnalyticsContext);
 
@@ -245,6 +245,23 @@ function ProductCard({ productId }) {
       点击
     </button>
   );
+}
+
+// 类组件中使用（直接引用已实例化的单例）
+import { analyticsHelper } from './03-with-context';
+
+class ProductCardClass extends Component {
+  componentDidMount() {
+    analyticsHelper.track(EcommerceEvent.PRODUCT_EXPOSE, {
+      product_id: this.props.productId,
+    });
+  }
+
+  handleClick = () => {
+    analyticsHelper.track(EcommerceEvent.PRODUCT_CLICK, {
+      product_id: this.props.productId,
+    });
+  };
 }
 ```
 
