@@ -171,6 +171,87 @@ import AnalyticsHelper, { EcommerceEvent } from 'analytics-by-xuantong/helper';
 import type { AnalyticsConfig, EventProperties } from 'analytics-by-xuantong/types';
 ```
 
+## React Usage Examples
+
+<details>
+<summary>View React usage examples</summary>
+
+### Functional Components (Hooks)
+
+```tsx
+import { useEffect } from 'react';
+import AnalyticsHelper, { EcommerceEvent } from 'analytics-by-xuantong';
+
+// Page view
+function ProductListPage() {
+  useEffect(() => {
+    AnalyticsHelper.track(EcommerceEvent.PAGE_VIEW, { page_name: 'product_list' });
+  }, []);
+
+  return <div>Product List</div>;
+}
+
+// Product expose
+function ProductCard({ productId, price }: { productId: string; price: number }) {
+  useEffect(() => {
+    AnalyticsHelper.track(EcommerceEvent.PRODUCT_EXPOSE, {
+      product_id: productId,
+      price,
+      position: '0',
+    });
+  }, [productId]);
+
+  const handleAddToCart = () => {
+    AnalyticsHelper.track(EcommerceEvent.ADD_TO_CART, {
+      product_id: productId,
+      quantity: 1,
+      price,
+    });
+  };
+
+  return <button onClick={handleAddToCart}>Add to Cart</button>;
+}
+```
+
+### With Context
+
+```tsx
+// Provider wrapper
+import { createContext, useContext } from 'react';
+import AnalyticsHelper from 'analytics-by-xuantong';
+
+const AnalyticsContext = createContext({ track: AnalyticsHelper.track });
+
+function AnalyticsProvider({ children, config, userId }) {
+  useEffect(() => {
+    AnalyticsHelper.init(config);
+    if (userId) AnalyticsHelper.login(userId);
+    AnalyticsHelper.start();
+  }, []);
+
+  return (
+    <AnalyticsContext.Provider value={{ track: AnalyticsHelper.track }}>
+      {children}
+    </AnalyticsContext.Provider>
+  );
+}
+
+// Component usage
+function ProductCard({ productId }) {
+  const { track } = useContext(AnalyticsContext);
+
+  return (
+    <button onClick={() => track(EcommerceEvent.PRODUCT_CLICK, { product_id: productId })}>
+      Click
+    </button>
+  );
+}
+```
+
+> More examples: [examples/react/](./examples/react/)
+
+</details>
+
 ## Init Order
 
 ```

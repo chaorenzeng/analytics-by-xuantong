@@ -171,6 +171,87 @@ import AnalyticsHelper, { EcommerceEvent } from 'analytics-by-xuantong/helper';
 import type { AnalyticsConfig, EventProperties } from 'analytics-by-xuantong/types';
 ```
 
+## React 使用示例
+
+<details>
+<summary>查看 React 使用示例</summary>
+
+### 函数组件（Hooks 写法）
+
+```tsx
+import { useEffect } from 'react';
+import AnalyticsHelper, { EcommerceEvent } from 'analytics-by-xuantong';
+
+// 页面浏览
+function ProductListPage() {
+  useEffect(() => {
+    AnalyticsHelper.track(EcommerceEvent.PAGE_VIEW, { page_name: 'product_list' });
+  }, []);
+
+  return <div>商品列表</div>;
+}
+
+// 商品曝光
+function ProductCard({ productId, price }: { productId: string; price: number }) {
+  useEffect(() => {
+    AnalyticsHelper.track(EcommerceEvent.PRODUCT_EXPOSE, {
+      product_id: productId,
+      price,
+      position: '0',
+    });
+  }, [productId]);
+
+  const handleAddToCart = () => {
+    AnalyticsHelper.track(EcommerceEvent.ADD_TO_CART, {
+      product_id: productId,
+      quantity: 1,
+      price,
+    });
+  };
+
+  return <button onClick={handleAddToCart}>加购</button>;
+}
+```
+
+### Context 方式
+
+```tsx
+// 封装 Provider
+import { createContext, useContext } from 'react';
+import AnalyticsHelper from 'analytics-by-xuantong';
+
+const AnalyticsContext = createContext({ track: AnalyticsHelper.track });
+
+function AnalyticsProvider({ children, config, userId }) {
+  useEffect(() => {
+    AnalyticsHelper.init(config);
+    if (userId) AnalyticsHelper.login(userId);
+    AnalyticsHelper.start();
+  }, []);
+
+  return (
+    <AnalyticsContext.Provider value={{ track: AnalyticsHelper.track }}>
+      {children}
+    </AnalyticsContext.Provider>
+  );
+}
+
+// 组件中使用
+function ProductCard({ productId }) {
+  const { track } = useContext(AnalyticsContext);
+
+  return (
+    <button onClick={() => track(EcommerceEvent.PRODUCT_CLICK, { product_id: productId })}>
+      点击
+    </button>
+  );
+}
+```
+
+> 更多示例见 [examples/react/](./examples/react/)
+
+</details>
+
 ## 初始化顺序
 
 ```
