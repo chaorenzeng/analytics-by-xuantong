@@ -1,6 +1,6 @@
 {
   "name": "analytics-by-xuantong",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "玄通数据埋点 SDK 封装，支持浏览器与 Node.js 两端使用，适配 egg 项目",
   "keywords": [
     "xuantong",

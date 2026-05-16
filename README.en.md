@@ -1,10 +1,21 @@
-# analytics-by-xuantong
+<h1 align="center">analytics-by-xuantong</h1>
 
-[简体中文](./README.md) | English
+<p align="center">A wrapper SDK for Xuantong data tracking, supporting browser and Node.js (Egg) environments</p>
 
-> A wrapper SDK for Xuantong (玄通) data tracking, supporting both browser and Node.js server-side (egg) environments.
+<p align="center">
+  <a href="./README.md">简体中文</a> · <a href="./README.en.md">English</a>
+</p>
 
-Official SDK reference: https://yifants.feishu.cn/wiki/F0vdwTfdqiOXUzkP4uTcc8gbn9b (SDK Version: 5.3.4)
+<p align="center">
+  <a href="https://www.npmjs.com/package/analytics-by-xuantong">
+    <img src="https://img.shields.io/npm/v/analytics-by-xuantong?style=flat-square" alt="npm">
+  </a>
+  <a href="https://www.npmjs.com/package/analytics-by-xuantong">
+    <img src="https://img.shields.io/npm/dm/analytics-by-xuantong?style=flat-square" alt="npm">
+  </a>
+  <img src="https://img.shields.io/node/v/analytics-by-xuantong?style=flat-square" alt="node">
+  <img src="https://img.shields.io/badge/SDK-v5.3.4-blue?style=flat-square" alt="SDK">
+</p>
 
 ---
 
@@ -14,49 +25,14 @@ Official SDK reference: https://yifants.feishu.cn/wiki/F0vdwTfdqiOXUzkP4uTcc8gbn
 npm install analytics-by-xuantong
 ```
 
----
-
-## Including the Xuantong SDK
-
-Two options for including the underlying Xuantong JS:
-
-### Option 1: Use the bundled SDK (recommended, zero config)
-
-This package ships with `vendor/easdata.yifan.min.js`. No extra download needed.
-
-**Browser (HTML template):**
-
-```html
-<script src="node_modules/analytics-by-xuantong/vendor/easdata.yifan.min.js"></script>
-```
-
-**Node.js server (Egg):**
-
-```javascript
-const { registerSdkClass } = require('analytics-by-xuantong');
-const EasAnalyticsAPI = require('analytics-by-xuantong/vendor/easdata.yifan.min.js');
-
-registerSdkClass(EasAnalyticsAPI);
-```
-
-### Option 2: Use the official CDN / bring your own
-
-Include the official JS manually in your HTML template:
-
-```html
-<script src="/public/assets/js/easdata.yifan.min.js"></script>
-```
-
----
-
 ## Quick Start
 
-### Browser (Frontend)
+### Browser
 
 ```typescript
-import AnalyticsHelper, { AnalyticsConfig } from 'analytics-by-xuantong';
+import AnalyticsHelper from 'analytics-by-xuantong';
 
-// 1. Initialize SDK (create instance)
+// Initialize
 AnalyticsHelper.init({
   appId: 'your_app_id',
   requestUrl: 'https://e5log1.fineboost.cn/track/h5/',
@@ -69,298 +45,183 @@ AnalyticsHelper.init({
   enable: true,
 });
 
-// 2. Set visitor ID (20-36 chars, must be before start())
-AnalyticsHelper.setVisitor('wed785sdf2354ds6d5we');
+// Optional: Set user identity
+AnalyticsHelper.setVisitor('visitor_id_20_36_chars');  // before start()
+AnalyticsHelper.login('user_id');                      // before start()
 
-// 3. Set account ID (>6 chars, must be before start())
-AnalyticsHelper.login('qk78cs88');
-
-// 4. Set super properties (must be before start())
-AnalyticsHelper.setSuperProperties({ channel: 'web', platform: 'pc' });
-
-// 5. Start SDK
+// Start
 AnalyticsHelper.start();
 
-// Send events normally after start()
-AnalyticsHelper.trackCustomEvent('app_launch');
+// Track events
 AnalyticsHelper.trackPageView({ page_name: 'home' });
+AnalyticsHelper.trackCustomEvent('app_launch');
 ```
-
----
 
 ### Node.js Server (Egg)
 
-**Key difference**: Server environments don't have a `window` global object. You must manually inject the `EasAnalyticsAPI` constructor via `registerSdkClass`.
+Server environments need to inject the SDK first:
 
 ```javascript
 // app.js or plugin entry
 const { registerSdkClass } = require('analytics-by-xuantong');
-
-// Option 1: use bundled SDK (recommended)
 const EasAnalyticsAPI = require('analytics-by-xuantong/vendor/easdata.yifan.min.js');
 
-// Option 2: custom path
-// const EasAnalyticsAPI = require('./vendor/easdata.yifan.min.js');
-
-// Inject constructor (only once)
-registerSdkClass(EasAnalyticsAPI);
+registerSdkClass(EasAnalyticsAPI);  // only once
 ```
 
-```javascript
+```typescript
 // Business code
 import AnalyticsHelper from 'analytics-by-xuantong/helper';
 
-AnalyticsHelper.init({
-  appId: 'your_app_id',
-  requestUrl: 'https://e5log1.fineboost.cn/track/h5/',
-  regUrl: 'https://spatial.fineboost.cn/egs',
-  fidUrl: 'https://epcfg.fineboost.cn/sapi/v5',
-  pkgName: 'com.xxx.xxx',
-  currentVersion: '1.0.0',
-  store: 'wx',
-  cors: true,
-});
+AnalyticsHelper.init({ /* config */ });
 AnalyticsHelper.start();
 
-// Track events
-AnalyticsHelper.trackCustomEvent('user_pay', { order_id: 'xxx', amount: 100 });
+AnalyticsHelper.trackCustomEvent('server_event', { key: 'value' });
 ```
 
----
+## Including SDK
 
-## API Reference
+This package includes `vendor/easdata.yifan.min.js` out of the box. To include manually:
+
+```html
+<!-- Browser -->
+<script src="node_modules/analytics-by-xuantong/vendor/easdata.yifan.min.js"></script>
+
+<!-- Or use CDN -->
+<script src="https://your-cdn.com/easdata.yifan.min.js"></script>
+```
+
+## API Overview
 
 ### Initialization
 
-#### `AnalyticsHelper.init(config?: AnalyticsConfig)`
-
-Creates an SDK instance with the provided config. Only creates the instance, does not trigger reporting. Call `start()` to begin.
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| appId | string | Project APP ID |
-| requestUrl | string | Report endpoint (CN: `https://e5log1.fineboost.cn/track/h5/`) |
-| regUrl | string | Reg endpoint (CN: `https://spatial.fineboost.cn/egs`) |
-| fidUrl | string | FID endpoint (CN: `https://epcfg.fineboost.cn/sapi/v5`) |
-| pkgName | string | Package name (platform app ID) |
-| currentVersion | string | Current version |
-| store | string | Distribution store (`wx`/`tt`/`mt`) |
-| logShow | boolean | Enable log output, default false |
-| cors | boolean | CORS config, default true |
-| enable | boolean | Enable SDK, default true |
-| debug | boolean | Debug mode, default false |
-| gettimeUrl | string | Server timestamp endpoint |
-| attrInfoUrl | string | Attribution info endpoint |
-| testMode | number | Test mode (1=report test data) |
-
-#### `AnalyticsHelper.start()`
-
-Starts the SDK and triggers reporting of cached events. **Must be called after setVisitor/login/setSuperProperties.**
-
-#### `registerSdkClass(sdkClass)`
-
-Injects the `EasAnalyticsAPI` constructor in Node.js/server environments. **Required for server-side usage.**
-
----
+| Method | Description |
+|--------|-------------|
+| `init(config)` | Create SDK instance |
+| `start()` | Start and report cached events |
+| `registerSdkClass(SdkClass)` | Server injection (Node.js only) |
 
 ### User Identity
 
-| Method | Description | When to Call |
-|--------|-------------|--------------|
-| `setVisitor(visitor)` | Set visitor ID (20-36 chars) | Before `start()` |
-| `login(userId)` | Set account ID (>6 chars) | Before `start()` |
-| `setOpenid(openid)` | Set OpenID | Before `start()` |
-| `logout()` | Log out user | Anytime |
-
----
+| Method | Description |
+|--------|-------------|
+| `setVisitor(id)` | Visitor ID (20-36 chars) |
+| `login(id)` | Account ID (>6 chars) |
+| `setOpenid(id)` | OpenID |
+| `logout()` | Log out |
 
 ### Event Tracking
 
 ```typescript
-// Custom event
-AnalyticsHelper.trackCustomEvent('catch', { catch_name: 'Catch Event' });
-
-// Page view (auto-fills URL, title, etc.)
-AnalyticsHelper.trackPageView({ page_name: 'goods_detail' });
+// Page view
+AnalyticsHelper.trackPageView({ page_name: 'goods_detail', page_url: '/product/123' });
 
 // Click event
-AnalyticsHelper.trackClick({
-  element_id: 'btn_add_cart',
-  element_text: 'Add to Cart',
-  element_type: 'button',
-});
+AnalyticsHelper.trackClick({ element_id: 'btn_add_cart', element_type: 'button' });
 
 // E-commerce events
-AnalyticsHelper.trackProductView({ product_id: 'p001', product_name: 'Product Name' });
 AnalyticsHelper.trackAddToCart({ product_id: 'p001', quantity: 1 });
-AnalyticsHelper.trackPurchase({ order_id: 'order_001', product_price: 99 });
+AnalyticsHelper.trackPurchase({ order_id: 'order_001', amount: 299 });
 
 // Payment event
-AnalyticsHelper.trackPayEvent(100, 1, 'sku_001', 'CNY', 'order_001', 1, 'Buy Gems', 'Alipay', 1);
+AnalyticsHelper.trackPayEvent(100, 1, 'sku_001', 'CNY', 'order_001', 1, 'Buy', 'Alipay', 1);
 
-// Ad load event
-AnalyticsHelper.trackAdLoadEvent('max', 'placement_001', 'source_001', 'reward', 'csj');
+// Custom event
+AnalyticsHelper.trackCustomEvent('custom_name', { key: 'value' });
 ```
-
----
 
 ### User Properties
 
 ```typescript
-// Overwrite (latest value)
-AnalyticsHelper.userSet({ last_login_time: new Date().toISOString() });
-
-// Set once (no overwrite)
-AnalyticsHelper.userSetOnce({ first_visit_time: new Date().toISOString() });
-
-// Numeric increment
-AnalyticsHelper.userAdd({ total_pay_count: 1, total_pay_amount: 100 });
-
-// Array append
-AnalyticsHelper.userAppend({ visited_pages: ['home', 'detail'] });
-
-// Array unique append
-AnalyticsHelper.userUniqAppend({ tags: ['vip'] });
-
-// Delete property
-AnalyticsHelper.userUnset('temp_field');
+AnalyticsHelper.userSet({ last_login_time: '2024-01-01' });     // overwrite
+AnalyticsHelper.userSetOnce({ first_visit: '2024-01-01' });    // first set
+AnalyticsHelper.userAdd({ total_pay: 1 });                       // increment
+AnalyticsHelper.userAppend({ tags: ['vip'] });                   // append
+AnalyticsHelper.userUnset('temp_field');                         // delete
 ```
-
----
 
 ### Super Properties
 
 ```typescript
-// Attached to every event (must be called before start())
+// Attached to every event (must be before start())
 AnalyticsHelper.setSuperProperties({
   channel: 'web',
   platform: 'pc',
-  app_version: '1.0.0',
 });
 ```
 
----
-
-### Others
+### Utilities
 
 ```typescript
-// Get device fingerprint ID
-const fid = AnalyticsHelper.getFid();
-
-// Get region
-const region = AnalyticsHelper.getRegion();
-
-// Check if initialized
-const ready = AnalyticsHelper.isInitialized();
+const fid = AnalyticsHelper.getFid();        // Device fingerprint
+const region = AnalyticsHelper.getRegion();  // Region
+const ready = AnalyticsHelper.isInitialized(); // Init status
 ```
-
----
 
 ## Module Imports
 
 ```typescript
-// Main entry (Analytics class + AnalyticsHelper + all types)
-import AnalyticsHelper, {
-  registerSdkClass,
-  AnalyticsConfig,
-  EventProperties,
-  PageViewProperties,
-  ClickProperties,
-  EcommerceProperties,
-} from 'analytics-by-xuantong';
+// Main entry
+import AnalyticsHelper, { AnalyticsConfig } from 'analytics-by-xuantong';
 
-// Helper sub-path entry
-import AnalyticsHelper, { registerSdkClass } from 'analytics-by-xuantong/helper';
+// Helper (includes e-commerce tracking)
+import AnalyticsHelper, { EcommerceEvent } from 'analytics-by-xuantong/helper';
 
 // Types only
-import type { AnalyticsConfig, EventProperties, UserProperties } from 'analytics-by-xuantong/types';
+import type { AnalyticsConfig, EventProperties } from 'analytics-by-xuantong/types';
 ```
 
----
+## Init Order
 
-## Notes
+```
+init() → setVisitor() / login() → setSuperProperties() → start()
+```
 
-1. **Initialization order**: `init()` → `setVisitor()`/`login()` → `setSuperProperties()` → `start()`
-2. **Pre-init tracking**: `track()` calls before `start()` go into a cache queue and report together when `start()` is called
-3. **Account ID length**: Account ID must be > 6 chars; Visitor ID must be 20-36 chars
-4. **Don't call init() twice**: Calling `init()` multiple times causes tracking data anomalies
-5. **Server injection required**: Call `registerSdkClass(EasAnalyticsAPI)` before initializing on server-side
+> **Note**: Events tracked before `start()` are cached and reported together when `start()` is called.
 
----
+## Appendix: E-commerce Tracking Extension
 
-## E-commerce Standard Tracking (Bonus)
+> `import { AnalyticsHelper, EcommerceEvent } from 'analytics-by-xuantong/helper';`
 
-> ⚠️ **Note**: This module is based on the "Standard E-commerce Tracking Plan" and is a customized encapsulation for specific business scenarios. Due to business differences, this plan may not be suitable for all projects. It is provided for reference only for developers with similar needs.
+This module is based on the "Standard E-commerce Tracking Plan" and is suitable for projects with similar business scenarios.
 
-`import { AnalyticsHelper, EcommerceEvent } from 'analytics-by-xuantong/helper';`
+### Event Enum
 
-### Event Enum `EcommerceEvent`
+| Constant | Event | Description |
+|----------|-------|-------------|
+| `EcommerceEvent.LAUNCH` | `launch` | App launch |
+| `EcommerceEvent.USER_REGISTER` | `user_register` | Registration |
+| `EcommerceEvent.USER_LOGIN` | `userlogin` | Login |
+| `EcommerceEvent.PAGE_VIEW` | `page_view` | Page view |
+| `EcommerceEvent.PRODUCT_CLICK` | `product_click` | Product click |
+| `EcommerceEvent.ADD_TO_CART` | `add_to_cart` | Add to cart |
+| `EcommerceEvent.CREATE_ORDER` | `create_order` | Create order |
+| `EcommerceEvent.PAYMENT_SUCCESS` | `payment_success` | Payment success |
+| `EcommerceEvent.PAYMENT_FAILURE` | `payment_failure` | Payment failure |
 
-| Constant | Event Name | Description |
-|----------|------------|-------------|
-| `LAUNCH` | `launch` | App launch |
-| `USER_REGISTER` | `user_register` | User registration |
-| `USER_LOGIN` | `userlogin` | User login |
-| `APP_END` | `eas_app_end` | App end |
-| `PAGE_VIEW` | `page_view` | Page view |
-| `CLICK` | `click` | Element click |
-| `SCROLL` | `scroll` | Page scroll |
-| `SHARE` | `share` | Share |
-| `SEARCH` | `search` | Search |
-| `PRODUCT_EXPOSE` | `product_expose` | Product exposure |
-| `PRODUCT_CLICK` | `product_click` | Product click |
-| `PRODUCT_DETAIL_VIEW` | `product_detail_view` | Product detail view |
-| `PRODUCT_DETAIL_DURATION` | `product_detail_duration` | Product detail duration |
-| `ADD_TO_CART` | `add_to_cart` | Add to cart |
-| `REMOVE_FROM_CART` | `remove_from_cart` | Remove from cart |
-| `CREATE_ORDER` | `create_order` | Create order |
-| `PAYMENT_SUCCESS` | `payment_success` | Payment success |
-| `PAYMENT_FAILURE` | `payment_failure` | Payment failure |
-| `FAVORITE` | `favorite` | Favorite |
-| `ONE_CLICK_UPLOAD` | `one_click_upload` | One-click upload |
-| `PRODUCT_SHARE` | `product_share` | Product share |
-| `SUBMIT_REVIEW` | `submit_review` | Submit review |
+See [src/helper.ts](./src/helper.ts) for the full event list.
 
-### Tracking Methods
+### Usage Example
 
 ```typescript
 // Basic events
-AnalyticsHelper.trackLaunch();                    // App launch
-AnalyticsHelper.trackUserRegister({ register_channel: 'wx' });  // User registration
-AnalyticsHelper.trackUserLogin({ login_type: 'phone' });        // User login
-AnalyticsHelper.trackAppEnd({ exit_type: 'normal' });          // App end
+AnalyticsHelper.trackLaunch();
+AnalyticsHelper.trackUserRegister({ register_channel: 'wx' });
+AnalyticsHelper.trackUserLogin({ login_type: 'phone' });
 
-// Behavior tracking
-AnalyticsHelper.trackPageView({ page_name: 'homepage', page_url: '/', duration: 30 });
-AnalyticsHelper.trackClick({ element_type: 'button', element_name: 'Buy Now' });
-AnalyticsHelper.trackScroll({ scroll_depth: 50 });
-AnalyticsHelper.trackShare({ share_target: 'wx', share_content: 'product_123' });
-AnalyticsHelper.trackSearch({ search_keyword: 'sneakers', search_result_count: 100 });
-
-// E-commerce flow
-AnalyticsHelper.trackProductExpose({ product_id: 'p001', product_name: 'Sneakers', price: 299, position: '0' });
+// Product flow
+AnalyticsHelper.trackProductExpose({ product_id: 'p001', price: 299, position: '0' });
 AnalyticsHelper.trackProductClick({ product_id: 'p001', source: 'recommend' });
 AnalyticsHelper.trackProductDetailView({ product_id: 'p001', stock_status: 'in_stock' });
-AnalyticsHelper.trackProductDetailDuration({ product_id: 'p001', duration: 120, is_view_gallery: 'true' });
-AnalyticsHelper.trackAddToCart({ product_id: 'p001', quantity: 1, sku_id: 'sku_red' });
-AnalyticsHelper.trackRemoveFromCart({ product_id: 'p001', cart_total: 3 });
+AnalyticsHelper.trackAddToCart({ product_id: 'p001', quantity: 1 });
 AnalyticsHelper.trackCreateOrder({ order_id: 'order_001', order_amount: 299 });
-AnalyticsHelper.trackPaymentSuccess({ order_id: 'order_001', payment_amount: 299, payment_method: 'wechat' });
-AnalyticsHelper.trackPaymentFailure({ order_id: 'order_001', fail_reason: 'Insufficient balance' });
-AnalyticsHelper.trackFavorite({ product_id: 'p001', action: 'add' });
-AnalyticsHelper.trackOneClickUpload({ ecommerce_platform: 'taobao', platform_type: 'domestic' });
-AnalyticsHelper.trackProductShare({ product_id: 'p001', share_target: 'wechat_friend' });
-AnalyticsHelper.trackSubmitReview({ product_id: 'p001', rating: 5, has_images: 'yes' });
+AnalyticsHelper.trackPaymentSuccess({ order_id: 'order_001', payment_amount: 299 });
 ```
 
-### Enum Definitions (Reference)
+### Enum Reference
 
-Enum definitions are preserved in the source code as standard references:
+Type definitions include enum constants for reference: `PageName`, `ElementType`, `ShareTarget`, `StockStatus`, etc. Parameter types are relaxed to `string`, allowing new values.
 
-- `PageName` - Page names: `homepage` | `category` | `product_detail` | `search_result` | `cart` | `checkout` | `order_confirm` | `payment` | `order_list` | `user_center` | `coupon_center`
-- `ElementType` - Element types: `button` | `link` | `image`
-- `ShareTarget` - Share targets: `wx` | `wb` | `qq_zone` | `qq_friend` | `link`
-- `StockStatus` - Stock status: `in_stock` | `out_of_stock` | `back_order`
-- `RegisterChannel` - Register channels: `wx` | `qq` | `tb` | `phone`
+---
 
-> 💡 **Tip**: Parameter types are relaxed to `string`. You can pass new enum values directly without modifying the type definitions.
+Official SDK docs: https://yifants.feishu.cn/wiki/F0vdwTfdqiOXUzkP4uTcc8gbn9b
