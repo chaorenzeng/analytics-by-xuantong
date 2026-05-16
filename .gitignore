@@ -1,6 +1,5 @@
 node_modules/
 dist/
-examples/
 *.log
 .DS_Store
 .npmrc
