@@ -305,11 +305,11 @@ export interface ShareProperties extends EventProperties {
 
   /**
    * 分享内容类型
-   * @description 分享内容类型
+   * @description 分享内容类型（类型已放开为 string，可直接传入新值）
    * @type string
    * @example 'store' | 'product'
    */
-  share_content_type?: 'store' | 'product';
+  share_content_type?: string;
 
   /**
    * 分享内容
@@ -319,6 +319,11 @@ export interface ShareProperties extends EventProperties {
    */
   share_content?: string;
 }
+
+/**
+ * 分享内容类型枚举（仅作参考）
+ */
+export type ShareContentType = 'store' | 'product';
 
 /**
  * 分享目标枚举
@@ -362,12 +367,17 @@ export interface SearchProperties extends EventProperties {
 
   /**
    * 搜索类型
-   * @description 搜索类型
+   * @description 搜索类型（类型已放开为 string，可直接传入新值）
    * @type string
    * @example 'product' | 'store' | 'image'
    */
-  search_type?: 'product' | 'store' | 'image';
-};
+  search_type?: string;
+}
+
+/**
+ * 搜索类型枚举（仅作参考）
+ */
+export type SearchType = 'product' | 'store' | 'image';
 
 // ─── 商品属性 ─────────────────────────────────────────────────────────────────
 
@@ -454,15 +464,15 @@ export interface ProductProperties extends EventProperties {
 
   /**
    * 来源
-   * @description 商品来源
+   * @description 商品来源（类型已放开为 string，可直接传入新值）
    * @type string
    * @example 'recommend' | 'search' | 'category'
    */
-  source?: 'recommend' | 'search' | 'category';
+  source?: string;
 }
 
 /**
- * 商品来源枚举
+ * 商品来源枚举（仅作参考）
  */
 export type ProductSource = 'recommend' | 'search' | 'category';
 
@@ -754,12 +764,17 @@ export interface FavoriteProperties extends EventProperties {
 
   /**
    * 动作
-   * @description 收藏/取消收藏
+   * @description 收藏/取消收藏（类型已放开为 string，可直接传入新值）
    * @type string
    * @example 'add' | 'remove'
    */
-  action?: 'add' | 'remove';
+  action?: string;
 }
+
+/**
+ * 收藏动作枚举（仅作参考）
+ */
+export type FavoriteAction = 'add' | 'remove';
 
 // ─── 一键上传属性 ─────────────────────────────────────────────────────────────
 
@@ -784,14 +799,19 @@ export interface OneClickUploadProperties extends EventProperties {
    */
   ecommerce_platform?: string;
 
-  /**
-   * 平台类型
-   * @description 平台类型
-   * @type string
-   * @example 'domestic' | 'overseas'
-   */
-  platform_type?: 'domestic' | 'overseas';
+/**
+ * 平台类型
+ * @description 平台类型（类型已放开为 string，可直接传入新值）
+ * @type string
+ * @example 'domestic' | 'overseas'
+ */
+  platform_type?: string;
 }
+
+/**
+ * 平台类型枚举（仅作参考）
+ */
+export type PlatformType = 'domestic' | 'overseas';
 
 // ─── 分享商品属性 ─────────────────────────────────────────────────────────────
 
@@ -1192,7 +1212,13 @@ export class AnalyticsHelper {
    * 【采集时机】关闭APP或调入后台时
    */
   static trackAppEnd(properties?: {
-    exit_type?: 'normal' | 'crash';
+    /**
+     * 退出类型
+     * @description 退出类型（类型已放开为 string，可直接传入新值）
+     * @type string
+     * @example 'normal' | 'crash'
+     */
+    exit_type?: string;
     last_page?: string;
     duration?: number;
   }): void {
@@ -1212,7 +1238,6 @@ export class AnalyticsHelper {
     const defaultProperties: EcommercePageViewProperties = {
       page_name: properties?.page_name || (getPathname() as PageName),
       page_url: getHref(),
-      page_title: getTitle(),
       refer_page: getReferrer(),
     };
 
