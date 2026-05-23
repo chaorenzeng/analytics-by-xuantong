@@ -217,7 +217,7 @@ export interface PageViewProperties extends EventProperties {
  * @see AnalyticsHelper.trackClick
  */
 export interface ClickProperties extends EventProperties {
-  element_id?: string;
+  element_id?: string | number;
   element_text?: string;
   element_type?: string;
   page_name?: string;

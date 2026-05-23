@@ -245,10 +245,10 @@ export interface EcommerceClickProperties extends EventProperties {
   /**
    * 元素ID
    * @description 点击的元素ID
-   * @type int
-   * @example 1001
+   * @type string | number
+   * @example 'btn_buy' 或 1001
    */
-  element_id?: number;
+  element_id?: string | number;
 }
 
 /**
