@@ -1056,10 +1056,14 @@ function getPathname(): string {
   return '';
 }
 
-/** Safely get current page URL (compatible with Node.js) */
+/** Safely get current page URL (compatible with Node.js), returns decoded URL (Chinese characters not encoded) */
 function getHref(): string {
   if (typeof window !== 'undefined' && window.location) {
-    return window.location.href;
+    try {
+      return decodeURIComponent(window.location.href);
+    } catch {
+      return window.location.href;
+    }
   }
   return '';
 }
@@ -1072,10 +1076,14 @@ function getTitle(): string {
   return '';
 }
 
-/** Safely get referrer URL (compatible with Node.js) */
+/** Safely get referrer URL (compatible with Node.js), returns decoded URL (Chinese characters not encoded) */
 function getReferrer(): string {
   if (typeof document !== 'undefined') {
-    return document.referrer;
+    try {
+      return decodeURIComponent(document.referrer);
+    } catch {
+      return document.referrer;
+    }
   }
   return '';
 }
