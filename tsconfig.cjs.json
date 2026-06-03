@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
+    "target": "ES5",
     "module": "CommonJS",
     "moduleResolution": "node",
-    "lib": ["ES2017", "DOM"],
+    "lib": ["ES2015", "DOM"],
     "declaration": false,
     "declarationMap": false,
     "sourceMap": false,
