@@ -5,13 +5,16 @@ All notable changes to this project will be documented in this file.
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.2.12] - 2026-06-05
+
+### Changed
+- 修正描述：明确 SDK 仅支持浏览器端，移除 Node.js / Egg / 中台相关描述
+- 更新 `package.json` description、README.md、README.en.md
+
 ## [1.2.11] - 2026-06-04
 
 ### Added
 - 新增 CHANGELOG.md，规范版本变更记录
-
-### Fixed
-- 修正 `repository.url` 为空的问题
 
 ## [1.2.10] - 2026-06-03
 
@@ -91,6 +94,7 @@ All notable changes to this project will be documented in this file.
 - 双模块输出：CJS + ESM，附带 TypeScript 类型声明
 - 子路径导出：`analytics-by-xuantong/helper`、`/types`
 
+[1.2.12]: https://amiba.fun/kevin/node-analytics-xuantong/-/compare/v1.2.11...v1.2.12
 [1.2.11]: https://amiba.fun/kevin/node-analytics-xuantong/-/compare/v1.2.10...v1.2.11
 [1.2.10]: https://amiba.fun/kevin/node-analytics-xuantong/-/compare/v1.2.9...v1.2.10
 [1.2.9]: https://amiba.fun/kevin/node-analytics-xuantong/-/compare/v1.2.8...v1.2.9

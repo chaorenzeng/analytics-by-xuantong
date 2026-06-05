@@ -1,6 +1,6 @@
 <h1 align="center">analytics-by-xuantong</h1>
 
-<p align="center">玄通数据追踪 SDK 封装库，支持浏览器端和 Node.js 服务端（Egg）环境</p>
+<p align="center">玄通数据追踪 SDK 封装库，浏览器端专用</p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> · <a href="./README.en.md">English</a>
@@ -57,28 +57,6 @@ AnalyticsHelper.trackPageView({ page_name: 'home' });
 AnalyticsHelper.trackCustomEvent('app_launch');
 ```
 
-### Node.js 服务端（Egg）
-
-服务端需先注入 SDK：
-
-```javascript
-// app.js 或插件入口
-const { registerSdkClass } = require('analytics-by-xuantong');
-const EasAnalyticsAPI = require('analytics-by-xuantong/vendor/easdata.yifan.min.js');
-
-registerSdkClass(EasAnalyticsAPI);  // 仅需调用一次
-```
-
-```typescript
-// 业务代码
-import AnalyticsHelper from 'analytics-by-xuantong/helper';
-
-AnalyticsHelper.init({ /* config */ });
-AnalyticsHelper.start();
-
-AnalyticsHelper.trackCustomEvent('server_event', { key: 'value' });
-```
-
 ## 引入 SDK
 
 本包内置 `vendor/easdata.yifan.min.js`，开箱即用。如需手动引入：
@@ -99,7 +77,6 @@ AnalyticsHelper.trackCustomEvent('server_event', { key: 'value' });
 |------|------|
 | `init(config)` | 创建 SDK 实例 |
 | `start()` | 启动并上报缓存事件 |
-| `registerSdkClass(SdkClass)` | 服务端注入（仅 Node.js） |
 
 ### 用户身份
 

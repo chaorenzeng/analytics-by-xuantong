@@ -1,6 +1,6 @@
 <h1 align="center">analytics-by-xuantong</h1>
 
-<p align="center">A wrapper SDK for Xuantong data tracking, supporting browser and Node.js (Egg) environments</p>
+<p align="center">A wrapper SDK for Xuantong data tracking, browser-only</p>
 
 <p align="center">
   <a href="./README.md">简体中文</a> · <a href="./README.en.md">English</a>
@@ -57,28 +57,6 @@ AnalyticsHelper.trackPageView({ page_name: 'home' });
 AnalyticsHelper.trackCustomEvent('app_launch');
 ```
 
-### Node.js Server (Egg)
-
-Server environments need to inject the SDK first:
-
-```javascript
-// app.js or plugin entry
-const { registerSdkClass } = require('analytics-by-xuantong');
-const EasAnalyticsAPI = require('analytics-by-xuantong/vendor/easdata.yifan.min.js');
-
-registerSdkClass(EasAnalyticsAPI);  // only once
-```
-
-```typescript
-// Business code
-import AnalyticsHelper from 'analytics-by-xuantong/helper';
-
-AnalyticsHelper.init({ /* config */ });
-AnalyticsHelper.start();
-
-AnalyticsHelper.trackCustomEvent('server_event', { key: 'value' });
-```
-
 ## Including SDK
 
 This package includes `vendor/easdata.yifan.min.js` out of the box. To include manually:
@@ -99,7 +77,6 @@ This package includes `vendor/easdata.yifan.min.js` out of the box. To include m
 |--------|-------------|
 | `init(config)` | Create SDK instance |
 | `start()` | Start and report cached events |
-| `registerSdkClass(SdkClass)` | Server injection (Node.js only) |
 
 ### User Identity
 
